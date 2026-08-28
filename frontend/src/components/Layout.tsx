@@ -16,7 +16,11 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
-const navItems = [
+/* ============================================================
+   PATIENT NAVIGATION
+============================================================ */
+
+const patientNavItems = [
   {
     to: "/dashboard",
     label: "Dashboard",
@@ -54,11 +58,82 @@ const navItems = [
   },
 ];
 
-const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+/* ============================================================
+   DOCTOR NAVIGATION
+============================================================ */
+
+const doctorNavItems = [
+  {
+    to: "/doctor-dashboard",
+    label: "Doctor Dashboard",
+    icon: Stethoscope,
+  },
+  {
+    to: "/patient-records",
+    label: "Patient Records",
+    icon: FileText,
+  },
+  {
+    to: "/notifications",
+    label: "Notifications",
+    icon: Bell,
+  },
+];
+
+/* ============================================================
+   ADMIN NAVIGATION
+============================================================ */
+
+const adminNavItems = [
+  {
+    to: "/admin",
+    label: "Admin Panel",
+    icon: ShieldCheck,
+  },
+];
+
+/* ============================================================
+   ROLE HELPERS
+============================================================ */
+
+const formatRole = (role?: string) => {
+  if (!role) return "User";
+
+  return role.charAt(0).toUpperCase() + role.slice(1);
+};
+
+/* ============================================================
+   LAYOUT
+============================================================ */
+
+const Layout: React.FC<{
+  children: React.ReactNode;
+}> = ({ children }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const firstName = user?.name?.split(" ")[0] || "User";
+  const role = String(user?.role || "patient").toLowerCase();
+
+  /*
+   * IMPORTANT:
+   * Show the complete name, not only the first word.
+   *
+   * This fixes the doctor profile showing only:
+   * "Dr."
+   *
+   * instead of:
+   * "Dr. Aravind Kumar"
+   */
+  const displayName = user?.name?.trim() || "User";
+
+  const roleLabel = formatRole(role);
+
+  const visibleNavItems =
+    role === "doctor"
+      ? doctorNavItems
+      : role === "admin"
+        ? adminNavItems
+        : patientNavItems;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -76,11 +151,31 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           shadow-[8px_0_30px_rgba(37,99,235,0.06)]
         "
       >
-        {/* Decorative background */}
+        {/* =====================================================
+            DECORATIVE BACKGROUND
+        ===================================================== */}
 
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-blue-100/60 blur-3xl" />
+        <div
+          className="
+            pointer-events-none absolute
+            -right-24 -top-24
+            h-72 w-72
+            rounded-full
+            bg-blue-100/60
+            blur-3xl
+          "
+        />
 
-        <div className="pointer-events-none absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-cyan-100/40 blur-3xl" />
+        <div
+          className="
+            pointer-events-none absolute
+            -bottom-24 -left-20
+            h-64 w-64
+            rounded-full
+            bg-cyan-100/40
+            blur-3xl
+          "
+        />
 
         {/* =====================================================
             LOGO
@@ -90,11 +185,15 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           <div className="flex items-center gap-3">
             <div
               className="
-                flex h-11 w-11 items-center justify-center
+                flex h-11 w-11
+                items-center justify-center
                 rounded-2xl
-                bg-gradient-to-br from-blue-600 to-cyan-500
+                bg-gradient-to-br
+                from-blue-600
+                to-cyan-500
                 text-white
-                shadow-lg shadow-blue-500/25
+                shadow-lg
+                shadow-blue-500/25
               "
             >
               <Sparkles size={21} />
@@ -117,7 +216,16 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                 NexaCare AI
               </h1>
 
-              <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+              <p
+                className="
+                  mt-0.5
+                  text-[10px]
+                  font-semibold
+                  uppercase
+                  tracking-[0.16em]
+                  text-slate-400
+                "
+              >
                 Smart Healthcare
               </p>
             </div>
@@ -128,35 +236,73 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             USER PROFILE
         ===================================================== */}
 
-        <div className="relative mx-4 mb-5 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-cyan-50 p-3">
+        <div
+          className="
+            relative
+            mx-4 mb-5
+            rounded-2xl
+            border border-blue-100
+            bg-gradient-to-r
+            from-blue-50
+            to-cyan-50
+            p-3
+          "
+        >
           <div className="flex items-center gap-3">
             <div
               className="
-                flex h-10 w-10 shrink-0 items-center justify-center
+                flex h-10 w-10 shrink-0
+                items-center justify-center
                 rounded-xl
-                bg-gradient-to-br from-blue-600 to-cyan-500
-                text-sm font-bold text-white
-                shadow-md shadow-blue-500/20
+                bg-gradient-to-br
+                from-blue-600
+                to-cyan-500
+                text-sm
+                font-bold
+                text-white
+                shadow-md
+                shadow-blue-500/20
               "
             >
-              {firstName.charAt(0).toUpperCase()}
+              {displayName.charAt(0).toUpperCase()}
             </div>
 
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-slate-800">
-                {firstName}
+              <p
+                className="
+                  truncate
+                  text-sm
+                  font-bold
+                  text-slate-800
+                "
+                title={displayName}
+              >
+                {displayName}
               </p>
 
               <div className="mt-0.5 flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span
+                  className="
+                    h-1.5 w-1.5
+                    rounded-full
+                    bg-emerald-500
+                  "
+                />
 
-                <span className="text-[10px] font-medium text-slate-500">
-                  {user?.role || "Patient"}
+                <span
+                  className="
+                    text-[10px]
+                    font-medium
+                    capitalize
+                    text-slate-500
+                  "
+                >
+                  {roleLabel}
                 </span>
               </div>
             </div>
 
-            <UserRound size={16} className="ml-auto text-blue-400" />
+            <UserRound size={16} className="ml-auto shrink-0 text-blue-400" />
           </div>
         </div>
 
@@ -165,8 +311,20 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         ===================================================== */}
 
         <div className="relative px-6 pb-2">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
-            Main Menu
+          <p
+            className="
+              text-[10px]
+              font-bold
+              uppercase
+              tracking-[0.18em]
+              text-slate-400
+            "
+          >
+            {role === "doctor"
+              ? "Doctor Portal"
+              : role === "admin"
+                ? "Administration"
+                : "Main Menu"}
           </p>
         </div>
 
@@ -174,51 +332,80 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             NAVIGATION
         ===================================================== */}
 
-        <nav className="relative flex-1 space-y-1.5 overflow-y-auto px-4">
-          {navItems.map(({ to, label, icon: Icon }) => (
+        <nav
+          className="
+            relative
+            flex-1
+            space-y-1.5
+            overflow-y-auto
+            px-4
+          "
+        >
+          {visibleNavItems.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
                 `
-                group relative flex items-center gap-3
-                rounded-2xl px-3.5 py-3
-                text-sm font-semibold
-                transition-all duration-200
-                ${
-                  isActive
-                    ? `
-                      bg-gradient-to-r
-                      from-blue-600
-                      to-cyan-500
-                      text-white
-                      shadow-lg
-                      shadow-blue-500/20
+                  group
+                  relative
+                  flex
+                  items-center
+                  gap-3
+                  rounded-2xl
+                  px-3.5
+                  py-3
+                  text-sm
+                  font-semibold
+                  transition-all
+                  duration-200
+
+                  ${
+                    isActive
+                      ? `
+                        bg-gradient-to-r
+                        from-blue-600
+                        to-cyan-500
+                        text-white
+                        shadow-lg
+                        shadow-blue-500/20
                       `
-                    : `
-                      text-slate-600
-                      hover:bg-blue-50
-                      hover:text-blue-700
+                      : `
+                        text-slate-600
+                        hover:bg-blue-50
+                        hover:text-blue-700
                       `
-                }
+                  }
                 `
               }
             >
               {({ isActive }) => (
                 <>
-                  {/* Active left indicator */}
-
+                  {/* Active indicator */}
                   {isActive && (
-                    <span className="absolute -left-4 h-7 w-1 rounded-r-full bg-cyan-400" />
+                    <span
+                      className="
+                        absolute
+                        -left-4
+                        h-7
+                        w-1
+                        rounded-r-full
+                        bg-cyan-400
+                      "
+                    />
                   )}
 
                   {/* Icon */}
-
                   <span
                     className={`
-                      flex h-9 w-9 items-center justify-center
+                      flex
+                      h-9
+                      w-9
+                      items-center
+                      justify-center
                       rounded-xl
                       transition
+
                       ${
                         isActive
                           ? "bg-white/15 text-white"
@@ -230,15 +417,15 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                   </span>
 
                   {/* Label */}
-
                   <span className="flex-1">{label}</span>
 
                   {/* Arrow */}
-
                   <ChevronRight
                     size={15}
                     className={`
-                      transition-all duration-200
+                      transition-all
+                      duration-200
+
                       ${
                         isActive
                           ? "translate-x-0 opacity-100 text-white/80"
@@ -250,67 +437,45 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               )}
             </NavLink>
           ))}
-
-          {/* =================================================
-              ADMIN
-          ================================================= */}
-
-          {user?.role === "admin" && (
-            <NavLink
-              to="/admin"
-              className={({ isActive }) =>
-                `
-                group relative flex items-center gap-3
-                rounded-2xl px-3.5 py-3
-                text-sm font-semibold
-                transition-all duration-200
-                ${
-                  isActive
-                    ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-blue-500/20"
-                    : "text-slate-600 hover:bg-blue-50 hover:text-blue-700"
-                }
-                `
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <span className="absolute -left-4 h-7 w-1 rounded-r-full bg-cyan-400" />
-                  )}
-
-                  <span
-                    className={`
-                      flex h-9 w-9 items-center justify-center
-                      rounded-xl
-                      ${
-                        isActive
-                          ? "bg-white/15 text-white"
-                          : "bg-slate-50 text-slate-500 group-hover:text-blue-600"
-                      }
-                    `}
-                  >
-                    <ShieldCheck size={19} />
-                  </span>
-
-                  <span className="flex-1">Admin Panel</span>
-
-                  <ChevronRight size={15} />
-                </>
-              )}
-            </NavLink>
-          )}
         </nav>
 
         {/* =====================================================
             BOTTOM SECTION
         ===================================================== */}
 
-        <div className="relative border-t border-blue-50 p-4">
-          {/* Security badge */}
+        <div
+          className="
+            relative
+            border-t
+            border-blue-50
+            p-4
+          "
+        >
+          {/* ==================================================
+              SECURITY BADGE
+          ================================================== */}
 
-          <div className="mb-3 rounded-2xl border border-blue-100 bg-blue-50/70 p-3">
+          <div
+            className="
+              mb-3
+              rounded-2xl
+              border
+              border-blue-100
+              bg-blue-50/70
+              p-3
+            "
+          >
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-blue-600 shadow-sm">
+              <div
+                className="
+                  flex h-8 w-8
+                  items-center justify-center
+                  rounded-lg
+                  bg-white
+                  text-blue-600
+                  shadow-sm
+                "
+              >
                 <ShieldCheck size={16} />
               </div>
 
@@ -326,27 +491,38 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             </div>
           </div>
 
-          {/* Logout */}
+          {/* ==================================================
+              LOGOUT
+          ================================================== */}
 
           <button
             type="button"
             onClick={() => {
               logout();
-              navigate("/login");
+              navigate("/login", { replace: true });
             }}
             className="
-              group flex w-full items-center gap-3
-              rounded-2xl px-3.5 py-3
-              text-sm font-semibold
+              group
+              flex
+              w-full
+              items-center
+              gap-3
+              rounded-2xl
+              px-3.5
+              py-3
+              text-sm
+              font-semibold
               text-slate-500
-              transition-all duration-200
+              transition-all
+              duration-200
               hover:bg-red-50
               hover:text-red-600
             "
           >
             <span
               className="
-                flex h-9 w-9 items-center justify-center
+                flex h-9 w-9
+                items-center justify-center
                 rounded-xl
                 bg-slate-50
                 text-slate-500
@@ -367,7 +543,16 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           MAIN CONTENT
       ===================================================== */}
 
-      <main className="ml-72 min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50/30">
+      <main
+        className="
+          ml-72
+          min-h-screen
+          bg-gradient-to-br
+          from-slate-50
+          via-white
+          to-blue-50/30
+        "
+      >
         {children}
       </main>
     </div>

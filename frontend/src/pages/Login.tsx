@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import api from "../api/client";
 import {
   HeartPulse,
   Mail,
@@ -30,10 +31,35 @@ const Login: React.FC = () => {
     setLoading(true);
 
     try {
-      await login(email, password);
-      navigate("/dashboard");
+      // Login through AuthContext. This stores the access/refresh tokens.
+      await login(email.trim().toLowerCase(), password);
+
+      // Fetch the authenticated user so we can route by role.
+      // This avoids relying on a separate localStorage "user" value.
+      const { data } = await api.get("/auth/me");
+      const loggedInUser = data.user;
+
+      console.log("LOGIN SUCCESS:", {
+        name: loggedInUser?.name,
+        email: loggedInUser?.email,
+        role: loggedInUser?.role,
+      });
+
+      if (loggedInUser?.role === "doctor") {
+        navigate("/doctor-dashboard", { replace: true });
+      } else if (loggedInUser?.role === "admin") {
+        navigate("/admin", { replace: true });
+      } else {
+        navigate("/dashboard", { replace: true });
+      }
     } catch (err: any) {
-      setError(err.response?.data?.message || "Login failed");
+      console.error("LOGIN FRONTEND ERROR:", err);
+
+      setError(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Login failed. Please check your credentials and try again.",
+      );
     } finally {
       setLoading(false);
     }

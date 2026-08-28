@@ -1,5 +1,5 @@
 import React from "react";
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -9,91 +9,177 @@ import Reports from "./pages/Reports";
 import Chat from "./pages/Chat";
 import SymptomChecker from "./pages/SymptomChecker";
 import Doctors from "./pages/Doctors";
+import PatientRecords from "./pages/PatientRecords";
 import Medicines from "./pages/Medicines";
 import Notifications from "./pages/Notifications";
 import Admin from "./pages/Admin";
+import DoctorDashboard from "./pages/DoctorDashboard";
+
 import ProtectedRoute from "./components/ProtectedRoute";
 
-const App: React.FC = () => (
-  <Routes>
-    {/* Public Pages */}
-    <Route path="/" element={<Home />} />
-    <Route path="/login" element={<Login />} />
-    <Route path="/register" element={<Register />} />
+/* ============================================================
+   APPLICATION ROUTES
+============================================================ */
 
-    {/* Protected Dashboard */}
-    <Route
-      path="/dashboard"
-      element={
-        <ProtectedRoute>
-          <Dashboard />
-        </ProtectedRoute>
-      }
-    />
+const App: React.FC = () => {
+  return (
+    <Routes>
+      {/* ======================================================
+          PUBLIC PAGES
+      ====================================================== */}
 
-    <Route
-      path="/reports"
-      element={
-        <ProtectedRoute>
-          <Reports />
-        </ProtectedRoute>
-      }
-    />
+      <Route path="/" element={<Home />} />
 
-    <Route
-      path="/chat"
-      element={
-        <ProtectedRoute>
-          <Chat />
-        </ProtectedRoute>
-      }
-    />
+      <Route path="/login" element={<Login />} />
 
-    <Route
-      path="/symptom-checker"
-      element={
-        <ProtectedRoute>
-          <SymptomChecker />
-        </ProtectedRoute>
-      }
-    />
+      <Route path="/register" element={<Register />} />
 
-    <Route
-      path="/doctors"
-      element={
-        <ProtectedRoute>
-          <Doctors />
-        </ProtectedRoute>
-      }
-    />
+      {/* ======================================================
+          PATIENT DASHBOARD
+      ====================================================== */}
 
-    <Route
-      path="/medicines"
-      element={
-        <ProtectedRoute>
-          <Medicines />
-        </ProtectedRoute>
-      }
-    />
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute allowedRole="patient">
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
 
-    <Route
-      path="/notifications"
-      element={
-        <ProtectedRoute>
-          <Notifications />
-        </ProtectedRoute>
-      }
-    />
+      {/* ======================================================
+          REPORT ANALYZER
+          PATIENT ONLY
+      ====================================================== */}
 
-    <Route
-      path="/admin"
-      element={
-        <ProtectedRoute>
-          <Admin />
-        </ProtectedRoute>
-      }
-    />
-  </Routes>
-);
+      <Route
+        path="/reports"
+        element={
+          <ProtectedRoute allowedRole="patient">
+            <Reports />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ======================================================
+          AI ASSISTANT
+          PATIENT ONLY
+      ====================================================== */}
+
+      <Route
+        path="/chat"
+        element={
+          <ProtectedRoute allowedRole="patient">
+            <Chat />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ======================================================
+          SYMPTOM CHECKER
+          PATIENT ONLY
+      ====================================================== */}
+
+      <Route
+        path="/symptom-checker"
+        element={
+          <ProtectedRoute allowedRole="patient">
+            <SymptomChecker />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ======================================================
+          DOCTORS DIRECTORY
+          PATIENT ONLY
+      ====================================================== */}
+
+      <Route
+        path="/doctors"
+        element={
+          <ProtectedRoute allowedRole="patient">
+            <Doctors />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ======================================================
+          PATIENT RECORDS
+          DOCTOR ONLY
+      ====================================================== */}
+
+      <Route
+        path="/patient-records"
+        element={
+          <ProtectedRoute allowedRole="doctor">
+            <PatientRecords />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ======================================================
+          MEDICINES
+          PATIENT ONLY
+      ====================================================== */}
+
+      <Route
+        path="/medicines"
+        element={
+          <ProtectedRoute allowedRole="patient">
+            <Medicines />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ======================================================
+          NOTIFICATIONS
+          ALL AUTHENTICATED USERS
+      ====================================================== */}
+
+      <Route
+        path="/notifications"
+        element={
+          <ProtectedRoute>
+            <Notifications />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ======================================================
+          DOCTOR DASHBOARD
+          DOCTOR ONLY
+      ====================================================== */}
+
+      <Route
+        path="/doctor-dashboard"
+        element={
+          <ProtectedRoute allowedRole="doctor">
+            <DoctorDashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ======================================================
+          ADMIN PANEL
+          ADMIN ONLY
+      ====================================================== */}
+
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute allowedRole="admin">
+            <Admin />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ======================================================
+          UNKNOWN ROUTE
+      ====================================================== */}
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+};
 
 export default App;

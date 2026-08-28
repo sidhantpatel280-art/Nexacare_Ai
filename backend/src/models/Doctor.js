@@ -2,7 +2,10 @@ import mongoose from "mongoose";
 
 const doctorSchema = new mongoose.Schema(
   {
-    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, unique: true },
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
     specialty: { type: String, required: true, index: true },
     hospital: { type: String },
     city: { type: String, index: true },
@@ -15,12 +18,15 @@ const doctorSchema = new mongoose.Schema(
     isVerified: { type: Boolean, default: false },
     availability: [
       {
-        day: { type: String, enum: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] },
-        slots: [String] // e.g. ["09:00", "09:30", "10:00"]
-      }
-    ]
+        day: {
+          type: String,
+          enum: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        },
+        slots: [String], // e.g. ["09:00", "09:30", "10:00"]
+      },
+    ],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 doctorSchema.index({ specialty: "text", hospital: "text", city: "text" });
