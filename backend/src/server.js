@@ -22,12 +22,6 @@ import appointmentRoutes from "./routes/appointmentRoutes.js";
 import medicineRoutes from "./routes/medicineRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
-
-// ============================================================
-// CONSULTATION ROUTES
-// Doctor ↔ Patient Consultation System
-// ============================================================
-
 import consultationRoutes from "./routes/consultationRoutes.js";
 
 // ============================================================
@@ -35,12 +29,6 @@ import consultationRoutes from "./routes/consultationRoutes.js";
 // ============================================================
 
 const app = express();
-
-// ============================================================
-// DATABASE
-// ============================================================
-
-connectDB();
 
 // ============================================================
 // SECURITY
@@ -167,20 +155,6 @@ app.use("/api/admin", adminRoutes);
 // ============================================================
 // DOCTOR ↔ PATIENT CONSULTATION
 // ============================================================
-//
-// Start consultation:
-// POST /api/consultations/:appointmentId/start
-//
-// Get consultation:
-// GET /api/consultations/:appointmentId
-//
-// Send message:
-// POST /api/consultations/:appointmentId/messages
-//
-// End consultation:
-// PATCH /api/consultations/:appointmentId/end
-//
-// ============================================================
 
 app.use("/api/consultations", consultationRoutes);
 
@@ -197,11 +171,28 @@ app.use(notFound);
 app.use(errorHandler);
 
 // ============================================================
-// SERVER
+// START SERVER
 // ============================================================
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`NexaCare API running on port ${PORT}`);
-});
+const startServer = async () => {
+  try {
+    // Connect to MongoDB before starting the API
+    await connectDB();
+
+    // Listen on all network interfaces for Render
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log("========================================");
+      console.log("NexaCare AI Backend Started");
+      console.log(`Server running on port ${PORT}`);
+      console.log("Host: 0.0.0.0");
+      console.log("========================================");
+    });
+  } catch (error) {
+    console.error("Failed to start NexaCare API:", error);
+    process.exit(1);
+  }
+};
+
+startServer();
