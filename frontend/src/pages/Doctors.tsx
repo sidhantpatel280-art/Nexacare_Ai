@@ -310,7 +310,7 @@ const Doctors: React.FC = () => {
                     <div className="relative flex items-start justify-between">
                       <div className="flex items-center gap-4">
                         <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-xl font-bold text-white shadow-lg shadow-blue-500/20">
-                          {doctor.name
+                          {doctor.user?.name
                             ?.split(" ")
                             .map((n) => n[0])
                             .slice(0, 2)
@@ -319,7 +319,7 @@ const Doctors: React.FC = () => {
 
                         <div>
                           <h3 className="font-bold text-slate-900">
-                            {doctor.name || "Doctors"}
+                            {doctor.user?.name || "Doctors"}
                           </h3>
 
                           <p className="mt-1 text-sm font-medium text-blue-600">

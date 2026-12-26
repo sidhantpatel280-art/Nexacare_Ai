@@ -27,6 +27,7 @@ import {
   FileText,
   Eye,
   TrendingUp,
+  type LucideIcon,
 } from "lucide-react";
 
 import api from "../api/client";
@@ -371,7 +372,7 @@ const PatientRecords: React.FC = () => {
       meta?: string;
       kind: "appointment" | "prescription" | "followup";
       status?: string;
-      icon: React.ComponentType<{ size?: number; className?: string }>;
+      icon: LucideIcon;
     }[] = [];
 
     for (const appointment of timelineAppointments) {
